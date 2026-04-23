@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carta Galáctica Final</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+
+html,body{
+width:100%;
+height:100%;
+overflow:hidden;
+background:#000;
+}
+
+body{
+position:relative;
+background:
+radial-gradient(circle at 20% 30%, rgba(90,120,255,.18), transparent 25%),
+radial-gradient(circle at 80% 40%, rgba(255,80,160,.10), transparent 25%),
+radial-gradient(circle at 50% 70%, rgba(255,255,255,.04), transparent 30%),
+#000;
+}
+
+/* Nebulosa */
+body::after{
+content:"";
+position:absolute;
+inset:-30%;
+background:
+radial-gradient(circle at 30% 40%, rgba(120,160,255,.08), transparent 30%),
+radial-gradient(circle at 70% 60%, rgba(255,100,200,.05), transparent 35%),
+radial-gradient(circle at 50% 20%, rgba(255,255,255,.03), transparent 40%);
+filter:blur(50px);
+animation:drift 25s ease-in-out infinite alternate;
+pointer-events:none;
+z-index:0;
+}
+
+@keyframes drift{
+0%{transform:translate3d(-2%,-1%,0) scale(1);}
+100%{transform:translate3d(2%,2%,0) scale(1.1);}
+}
+
+/* Estrellas */
+.star{
+position:absolute;
+background:#fff;
+border-radius:50%;
+box-shadow:0 0 6px rgba(255,255,255,.45);
+animation:twinkle linear infinite alternate;
+z-index:1;
+}
+
+@keyframes twinkle{
+0%{opacity:.2;transform:scale(1);}
+100%{opacity:1;transform:scale(1.6);}
+}
+
+/* UI */
+#counter{
+position:absolute;
+top:15px;
+right:15px;
+z-index:50;
+color:#fff;
+background:rgba(255,255,255,.08);
+padding:8px 12px;
+border-radius:12px;
+backdrop-filter:blur(6px);
+font-size:16px;
+}
+
+#musicBtn{
+position:absolute;
+bottom:15px;
+right:15px;
+z-index:50;
+font-size:28px;
+user-select:none;
+}
+
+/* Escena */
+#scene{
+position:absolute;
+left:50%;
+top:50%;
+transform:translate(-50%,-50%);
+z-index:10;
+animation:float 4s ease-in-out infinite;
+}
+
+@keyframes float{
+0%,100%{transform:translate(-50%,-50%) translateY(0);}
+50%{transform:translate(-50%,-50%) translateY(-10px);}
+}
+
+/* Carta */
+#envelope{
+width:300px;
+height:200px;
+background:#f2e7d9;
+border-radius:14px;
+position:relative;
+cursor:pointer;
+box-shadow:0 25px 50px rgba(0,0,0,.6);
+overflow:hidden;
+animation:breathe 5s ease-in-out infinite;
+}
+
+@keyframes breathe{
+0%,100%{transform:scale(1);}
+50%{transform:scale(1.02);}
+}
+
+#flap{
+position:absolute;
+inset:0;
+background:#e3d3bf;
+clip-path:polygon(0 0,100% 0,50% 60%);
+transform-origin:top;
+transition:.6s;
+}
+
+#envelope.open #flap{
+transform:rotateX(180deg);
+}
+
+#seal{
+position:absolute;
+left:50%;
+top:75px;
+transform:translateX(-50%);
+width:42px;
+height:42px;
+border-radius:50%;
+background:#c1122f;
+display:flex;
+justify-content:center;
+align-items:center;
+color:#fff;
+font-size:18px;
+}
+
+/* Nota */
+#note{
+position:absolute;
+left:50%;
+top:50%;
+transform:translate(-50%,-50%);
+width:280px;
+min-height:150px;
+background:#fff;
+color:#111;
+padding:16px;
+border-radius:14px;
+box-shadow:0 20px 40px rgba(0,0,0,.35);
+text-align:center;
+line-height:1.45;
+display:none;
+z-index:999;
+font-size:16px;
+}
+
+#note.show{
+display:block;
+animation:pop .25s ease;
+}
+
+@keyframes pop{
+0%{transform:translate(-50%,-50%) scale(.7);}
+100%{transform:translate(-50%,-50%) scale(1);}
+}
+
+/* Estrella fugaz */
+.shoot{
+position:absolute;
+z-index:999;
+color:#fff;
+text-shadow:
+0 0 10px #fff,
+0 0 20px rgba(255,255,255,.6),
+0 0 40px rgba(255,255,255,.3);
+animation:fly 1.5s linear forwards;
+}
+
+@keyframes fly{
+0%{transform:translate(0,0) scale(1);opacity:1;}
+100%{transform:translate(var(--x),var(--y)) scale(.08);opacity:.2;}
+}
+</style>
+</head>
+
+<body>
+
+<div id="counter">00 / 101</div>
+<div id="musicBtn">⭐</div>
+
+<div id="scene">
+<div id="envelope">
+<div id="flap"></div>
+<div id="seal">❤</div>
+</div>
+<div id="note"></div>
+</div>
+
+<audio id="whoosh">
+<source src="https://cdn.pixabay.com/download/audio/2022/03/10/audio_9424b8f7f4.mp3">
+</audio>
+
+<script>
+/* ======================
+GALAXIA
+====================== */
+const layers=[
+{count:120,min:0.5,max:1.2},
+{count:80,min:1,max:2},
+{count:60,min:2,max:3}
+];
+
+layers.forEach(layer=>{
+for(let i=0;i<layer.count;i++){
+
+let s=document.createElement("div");
+s.className="star";
+
+let size=layer.min+Math.random()*(layer.max-layer.min);
+
+s.style.width=size+"px";
+s.style.height=size+"px";
+s.style.left=Math.random()*100+"vw";
+s.style.top=Math.random()*100+"vh";
+s.style.opacity=0.2+Math.random()*0.8;
+s.style.animationDuration=(1+Math.random()*3)+"s";
+s.style.animationDelay=(Math.random()*3)+"s";
+
+document.body.appendChild(s);
+}
+});
+
+/* ======================
+100 FRASES
+====================== */
+const suaves=[
+"Tu sonrisa ilumina esto más que cualquier estrella 🌹✨",
+"Hay algo bonito en tu forma de ser 😊",
+"Tu mirada tiene algo que se queda conmigo ✨",
+"Cada vez que aparecés, el día mejora un poco 🌸",
+"Tu energía es muy bonita 💫",
+"Tu forma de sonreír debería ser patrimonio mundial 😊",
+"Hay calma en vos 🌙",
+"Me gusta cuando simplemente aparecés ✨",
+"Tu existencia ya suma 🌷",
+"Tenés una vibra muy linda 🌹",
+"Tu forma de hablar se siente bonita 😊",
+"Sin hacer ruido, destacás ✨",
+"Hay algo especial en vos 🌸",
+"Tu presencia mejora el ambiente 🌙",
+"Me gusta cómo sos 💛",
+"Tenés una sonrisa peligrosa 😊",
+"Tu mirada llama demasiado la atención ✨",
+"Hay personas lindas... y después estás vos 🌷",
+"Tu energía deja marca 🌹",
+"Tu forma de ser se siente bien 😊",
+"Tenés algo tranquilo y bonito 🌙",
+"Me gusta verte feliz ✨",
+"Tu sonrisa hace daño... del bueno 😊",
+"Hay magia en vos 🌸",
+"Te ves bien hasta sin intentarlo 🌷",
+"Tu vibra me gusta mucho 🌙",
+"Destacás sin buscarlo ✨",
+"Hay algo dulce en vos 😊",
+"Tu presencia se nota 🌹",
+"Tenés una forma bonita de existir 🌸",
+"Me gusta cuando sonreís 🌙",
+"Tu mirada no pasa desapercibida ✨",
+"Tenés mucha luz 😊",
+"Hay algo tierno en vos 🌷",
+"Tu energía atrae 🌹",
+"Te ves demasiado linda 😊",
+"Hay paz en tu presencia 🌙",
+"Tu forma de ser suma bastante ✨",
+"Tenés encanto sin darte cuenta 🌸",
+"Me gusta que existás 🌷"
+];
+
+const picaras=[
+"Me gusta cuando te hacés la tímida 😏",
+"Tu sonrisa distrae bastante 😊",
+"No sé si mirarte o hacerme el serio 😌",
+"Tenés algo peligroso 😏",
+"Me hacés perder la concentración 😊",
+"Cuando aparecés se complica todo 😌",
+"Tu mirada juega sucio 😏",
+"Me gustás más de lo prudente 😊",
+"Tenés talento para distraer 😌",
+"Deberías avisar antes de verte así 😏",
+"Cuando sonreís me dañás 😊",
+"No ayudás nada viéndote así 😌",
+"Tenés cara de problema bonito 😏",
+"Me complicás el día sin tocarme 😊",
+"No es normal lo que provocás 😌",
+"Tu sonrisa debería pagar impuestos 😏",
+"Cuando aparecés el cerebro falla 😊",
+"Hay algo en vos que desconcentra 😌",
+"Te ves demasiado bien 😏",
+"Tu presencia me altera 😊",
+"No es justo que sonrías así 😌",
+"Tenés una cara muy peligrosa 😏",
+"Me distraés fácil 😊",
+"Hay algo ilegal en esa sonrisa 😌",
+"Te veo y se desordena todo 😏",
+"Tu mirada hace trampa 😊",
+"Me gustás más de la cuenta 😌",
+"Tenés mucho efecto 😏",
+"Cuando aparecés cambio de plan 😊",
+"Tu forma de mirar no ayuda 😌",
+"Me complicás bonito 😏",
+"No debería mirarte tanto 😊",
+"Tenés una vibra adictiva 😌",
+"Me dañás con esa sonrisa 😏",
+"Te ves sospechosamente bien 😊"
+];
+
+const picaronas=[
+"Que ganas de besarte los labios y después los de la boca 🫦😏",
+"Esas chichis tiene dueño, pero no te voy a decir quién soy 🤗😌",
+"Nos vemos el 4 de julio como dijo Bad Bunny? 🫠☺️",
+"No te imaginás lo que provocás 🫦",
+"Tenés algo muy peligroso 😏",
+"Me hacés pensar cosas indebidas 😌",
+"No deberías verte así 😏",
+"Tu presencia complica la calma 🫦",
+"Tenés demasiada culpa 😌",
+"Tu mirada es problema serio 😏",
+"Me alterás bonito 🫦",
+"No es sano mirarte tanto 😌",
+"Tenés cara de tentación 😏",
+"Tu vibra es peligrosa 🫦",
+"Me hacés perder la compostura 😌",
+"No debería decir esto... pero wow 😏",
+"Tenés efecto inmediato 🫦",
+"Tu sonrisa prende alarmas 😌",
+"Me complicás la mente 😏",
+"Tenés demasiada ventaja 🫦",
+"Así no se puede ser serio 😌",
+"Me hacés perder el control 😏",
+"Tu forma de mirar daña 🫦",
+"No ayudás nada viéndote así 😌",
+"Tenés demasiado poder 😏"
+];
+
+let messages=[...suaves,...picaras,...picaronas];
+messages=messages.sort(()=>Math.random()-0.5);
+
+/* ======================
+SISTEMA
+====================== */
+let index=0;
+let open=false;
+
+const env=document.getElementById("envelope");
+const note=document.getElementById("note");
+const counter=document.getElementById("counter");
+const whoosh=document.getElementById("whoosh");
+
+/* abrir tocando sobre */
+env.onclick=(e)=>{
+if(!open){
+showNote();
+e.stopPropagation();
+}
+};
+
+/* cerrar tocando cualquier parte */
+document.body.onclick=()=>{
+if(open){
+flyNote();
+}
+};
+
+function showNote(){
+
+env.classList.add("open");
+open=true;
+
+note.style.display="block";
+note.className="show";
+
+if(index<100){
+note.innerHTML=messages[index];
+counter.innerText=String(index+1).padStart(2,"0")+" / 101";
+}else{
+note.innerHTML=
+"Gracias por llegar hasta la última nota 🫶✨<br><br>Si sonreíste aunque sea una vez, valió la pena 💌<br><br>Y si sentiste que varias iban dirigidas a alguien... sí 😌✨";
+counter.innerText="101 / 101";
+}
+
+}
+
+/* ======================
+ESTRELLA FUGAZ
+(no detrás de la carta)
+====================== */
+function flyNote(){
+
+whoosh.currentTime=0;
+whoosh.play().catch(()=>{});
+
+let r=note.getBoundingClientRect();
+
+let s=document.createElement("div");
+s.className="shoot";
+s.innerText="✨";
+
+s.style.left=r.left+"px";
+s.style.top=r.top+"px";
+
+/* evitar centro */
+let tx,ty;
+let centerX=window.innerWidth*0.5;
+let centerY=window.innerHeight*0.5;
+
+do{
+tx=Math.random()*window.innerWidth;
+ty=Math.random()*window.innerHeight;
+}while(
+tx>centerX-220 &&
+tx<centerX+220 &&
+ty>centerY-180 &&
+ty<centerY+180
+);
+
+tx=tx-r.left;
+ty=ty-r.top;
+
+s.style.setProperty("--x",tx+"px");
+s.style.setProperty("--y",ty+"px");
+
+document.body.appendChild(s);
+
+/* se vuelve estrella */
+setTimeout(()=>{
+
+let star=document.createElement("div");
+star.className="star";
+
+star.style.left=(r.left+tx)+"px";
+star.style.top=(r.top+ty)+"px";
+
+let size=1+Math.random()*2;
+star.style.width=size+"px";
+star.style.height=size+"px";
+star.style.animationDuration=(1+Math.random()*3)+"s";
+star.style.animationDelay=(Math.random()*3)+"s";
+
+document.body.appendChild(star);
+
+s.remove();
+
+},1500);
+
+note.style.display="none";
+env.classList.remove("open");
+open=false;
+
+index++;
+counter.innerText=String(index).padStart(2,"0")+" / 101";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Carta Galáctica V2 Premium</title>
+<style>
+body{margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
+#bg{position:fixed;inset:0;background:
+radial-gradient(circle at 20% 30%, rgba(90,120,255,.18), transparent 25%),
+radial-gradient(circle at 80% 40%, rgba(255,80,160,.10), transparent 25%),
+radial-gradient(circle at 50% 70%, rgba(255,255,255,.04), transparent 30%), #000;}
+.star{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;animation:tw 2s infinite alternate}
+@keyframes tw{from{opacity:.2;transform:scale(1)}to{opacity:1;transform:scale(1.8)}}
+#lock{position:fixed;inset:0;display:flex;justify-content:center;align-items:center;background:rgba(0,0,0,.45)}
+.panel{background:rgba(255,255,255,.08);padding:24px;border-radius:18px;width:320px;max-width:92%;text-align:center}
+input,button{width:100%;padding:14px;border:none;border-radius:12px;margin-top:10px}
+#app{display:none;height:100vh}
+#counter{position:fixed;top:14px;right:14px;background:rgba(255,255,255,.08);padding:8px 12px;border-radius:12px}
+#music{position:fixed;bottom:14px;right:14px;background:rgba(255,255,255,.08);padding:10px;border-radius:50%}
+#scene{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+#env{width:300px;height:200px;background:#f2e7d9;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#b5122c;font-size:48px;box-shadow:0 25px 55px rgba(0,0,0,.55)}
+#note{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:285px;background:#fff;color:#111;padding:18px;border-radius:14px;text-align:center;line-height:1.45}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="lock"><div class="panel">
+<h2>Ingresa la clave 💫</h2>
+<input id="pass" placeholder="••••">
+<button onclick="enterSite()">Entrar ✨</button>
+<div id="err"></div>
+</div></div>
+
+<div id="app">
+<div id="counter">00 / 101</div>
+<button id="music" onclick="toggleMusic()">🎵</button>
+<div id="scene">
+<div id="env">❤</div>
+<div id="note"></div>
+</div>
+</div>
+
+<audio id="audio" loop>
+<source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8b54a1f4d.mp3?filename=soft-piano-ambient-110624.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+for(let i=0;i<220;i++){
+ let s=document.createElement('div');
+ s.className='star';
+ s.style.left=Math.random()*100+'vw';
+ s.style.top=Math.random()*100+'vh';
+ s.style.animationDuration=(1+Math.random()*3)+'s';
+ document.body.appendChild(s);
+}
+
+const msgs=[];
+for(let i=1;i<=100;i++) msgs.push("Mensaje especial "+i+" ✨");
+
+let idx=0,open=false,music=false;
+
+function enterSite(){
+ let v=document.getElementById('pass').value.trim();
+ if(v==='12/04'||v==='1204'||v==='12-04'){
+   document.getElementById('lock').style.display='none';
+   document.getElementById('app').style.display='block';
+ }else{
+   document.getElementById('err').innerText='Clave incorrecta 😌';
+ }
+}
+
+function toggleMusic(){
+ let a=document.getElementById('audio');
+ if(!music){a.play(); music=true;}
+ else{a.pause(); music=false;}
+}
+
+document.getElementById('env').onclick=(e)=>{
+ if(open) return;
+ let n=document.getElementById('note');
+ open=true; n.style.display='block';
+ if(idx<100){
+   n.innerHTML=msgs[idx];
+   document.getElementById('counter').innerText=String(idx+1).padStart(2,'0')+' / 101';
+ }else{
+   n.innerHTML='Gracias por llegar hasta la última nota 🫶✨<br><br>Ojalá este detalle te haya gustado mucho 😊🌹<br><br>Si sonreíste aunque sea una vez, valió la pena 💌<br><br>Si sentiste que varias notas iban dirigidas a alguien… pues sí 😌✨';
+   document.getElementById('counter').innerText='101 / 101';
+ }
+ e.stopPropagation();
+};
+
+document.body.onclick=()=>{
+ if(!open || document.getElementById('app').style.display==='none') return;
+ document.getElementById('note').style.display='none';
+ open=false; idx++;
+ if(idx>101) idx=101;
+ document.getElementById('counter').innerText=String(idx).padStart(2,'0')+' / 101';
+};
+</script>
+</body>
+</html>
